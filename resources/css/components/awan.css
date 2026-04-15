@@ -1,0 +1,19 @@
+@keyframes awanGerakKiri {
+    from { background-position-x: 0; }
+    to { background-position-x: -1000px; }
+}
+@keyframes awanGerakKanan {
+    from { background-position-x: 0; }
+    to { background-position-x: 1000px; }
+}
+
+section.relative > div:first-child {
+    background-size: cover !important;
+    background-position: center center !important;
+}
+
+@media (max-width: 640px) {
+    section.relative {
+        aspect-ratio: 9 / 16; 
+    }
+}
