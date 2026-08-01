@@ -51,15 +51,24 @@ protected static function booted()
 
             $year = now()->year;
 
-            $lastNumber = DB::table('ppdb_users')
-                ->whereYear('created_at', $year)
+            $lastUser = DB::table('ppdb_users')
+                ->where('no_registrasi', 'like', "PPDB-{$year}-%")
+                ->orderByDesc('id')
                 ->lockForUpdate()
-                ->count() + 1;
+                ->first();
+
+            $lastNumber = 0;
+
+            if ($lastUser && $lastUser->no_registrasi) {
+                $lastNumber = (int) substr($lastUser->no_registrasi, -6);
+            }
+
+            $newNumber = $lastNumber + 1;
 
             $user->no_registrasi = sprintf(
                 'PPDB-%s-%06d',
                 $year,
-                $lastNumber
+                $newNumber
             );
         }
     });

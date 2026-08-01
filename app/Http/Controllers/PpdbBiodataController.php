@@ -19,51 +19,90 @@ class PpdbBiodataController extends Controller
         $user = Auth::guard('ppdb')->user();
         $biodata = $user->biodata;
         $bgImagePPDB = 'SMK_AM.png';
-        return view('ppdb.dashboard', compact('user','biodata','bgImagePPDB'));
+
+        return view('ppdb.dashboard', compact(
+            'user',
+            'biodata',
+            'bgImagePPDB'
+        ));
     }
+
 
     public function submit(Request $request)
-{
-    $user = Auth::guard('ppdb')->user();
+    {
+        $user = Auth::guard('ppdb')->user();
 
-    $validated = $request->validate([
-        'nama_lengkap' => 'required|string|max:255',
-        'gender' => 'required|in:L,P',
-        'tempat_lahir' => 'required|string|max:255',
-        'tanggal_lahir' => 'required|date',
-        'nisn' => 'nullable|string|max:50',
-        'tahun_lulus' => 'nullable|digits:4',
-        'alamat' => 'nullable|string',
-        'provinsi' => 'nullable|string',
-        'kota' => 'nullable|string',
-        'kecamatan' => 'nullable|string',
-        'kelurahan' => 'nullable|string',
-        'rt' => 'nullable|string|max:10',
-        'rw' => 'nullable|string|max:10',
-        'telepon' => 'nullable|string|max:20',
-        'nik' => 'nullable|string|max:30',
-        'nama_ibu' => 'nullable|string|max:255',
-        'no_kk' => 'nullable|string|max:50',
-    ]);
+        $validated = $request->validate([
+            'nama_lengkap' => 'required|string|max:255',
+            'gender' => 'required|in:L,P',
+            'tempat_lahir' => 'required|string|max:255',
+            'tanggal_lahir' => 'required|date',
 
-    // SIMPAN / UPDATE BIODATA
-    PpdbBiodata::updateOrCreate(
-        ['ppdb_user_id' => $user->id],
-        $validated + ['ppdb_user_id' => $user->id]
-    );
+            'nisn' => 'nullable|string|max:50',
+            'tahun_lulus' => 'nullable|digits:4',
 
-    // STATUS — tidak menimpa status admin
-    $status = PpdbStatus::firstOrCreate(
-        ['ppdb_user_id' => $user->id],
-        ['biodata_status' => 'pending']
-    );
+            'alamat' => 'nullable|string',
+            'provinsi' => 'nullable|string',
+            'kota' => 'nullable|string',
+            'kecamatan' => 'nullable|string',
+            'kelurahan' => 'nullable|string',
 
-    // kalau biodata ditolak admin, lalu siswa memperbaiki → back to pending
-    if ($status->biodata_status === 'rejected') {
-        $status->update(['biodata_status' => 'pending']);
+            'rt' => 'nullable|string|max:10',
+            'rw' => 'nullable|string|max:10',
+
+            'telepon' => 'nullable|string|max:20',
+            'nik' => 'nullable|string|max:30',
+
+            'nama_ibu' => 'nullable|string|max:255',
+            'no_kk' => 'nullable|string|max:50',
+        ]);
+
+
+        // SIMPAN / UPDATE BIODATA
+        PpdbBiodata::updateOrCreate(
+            [
+                'ppdb_user_id' => $user->id
+            ],
+            array_merge(
+                $validated,
+                [
+                    'ppdb_user_id' => $user->id
+                ]
+            )
+        );
+
+
+        // BUAT STATUS JIKA BELUM ADA
+        $status = PpdbStatus::firstOrCreate(
+            [
+                'ppdb_user_id' => $user->id
+            ],
+            [
+                'nama_lengkap' => $validated['nama_lengkap'],
+                'nisn' => $validated['nisn'] ?? null,
+                'biodata_status' => 'pending',
+                'berkas_status' => 'pending',
+                'final_status' => 'pending',
+            ]
+        );
+
+
+        // Jika sebelumnya ditolak admin,
+        // setelah diperbaiki kembali menjadi pending
+        if ($status->biodata_status === 'rejected') {
+
+            $status->update([
+                'biodata_status' => 'pending'
+            ]);
+
+        }
+
+
+        return redirect()
+            ->route('ppdb.berkas')
+            ->with(
+                'success',
+                'Biodata berhasil disimpan. Silakan lanjut unggah berkas.'
+            );
     }
-
-    return redirect()->route('ppdb.berkas')->with('success','Biodata disimpan. Lanjut unggah berkas.');
-}
-
 }

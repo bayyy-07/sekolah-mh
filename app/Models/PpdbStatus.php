@@ -10,6 +10,8 @@ class PpdbStatus extends Model
 
     protected $fillable = [
         'ppdb_user_id',
+        'nama_lengkap',
+        'nisn',
         'biodata_status',
         'berkas_status',
         'final_status',
@@ -18,20 +20,20 @@ class PpdbStatus extends Model
 
     public function ppdbUser()
     {
-        return $this->belongsTo(PpdbUser::class, 'ppdb_user_id');
+        return $this->belongsTo(
+            PpdbUser::class,
+            'ppdb_user_id'
+        );
     }
 
     protected static function booted()
-{
-    static::deleting(function ($status) {
+    {
+        static::deleting(function ($status) {
 
-        // hapus BIODATA
-        $status->ppdbUser?->biodata()?->delete();
+            $status->ppdbUser?->biodata()?->delete();
 
-        // hapus FILES
-        $status->ppdbUser?->files()?->delete();
+            $status->ppdbUser?->files()?->delete();
 
-    });
-}
-
+        });
+    }
 }

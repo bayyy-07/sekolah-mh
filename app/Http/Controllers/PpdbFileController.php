@@ -67,9 +67,9 @@ class PpdbFileController extends Controller
         $record->fill($data)->save();
         
 
-        // =======================================================
+       
         // STATUS — tidak boleh mengubah keputusan verifikasi admin
-        // =======================================================
+        
         $status = PpdbStatus::firstOrCreate(
             ['ppdb_user_id' => $user->id],
             ['berkas_status' => 'pending'] // hanya upload pertama (jika belum ada status)

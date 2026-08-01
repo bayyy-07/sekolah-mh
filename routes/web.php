@@ -25,30 +25,30 @@ use App\Http\Controllers\PpdbBiodataController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KontakBscController;
 
-// ================================
+
 // Semua route pakai SecurityHeaders
-// ================================
+
 Route::middleware([SecurityHeaders::class])->group(function () {
 
-    // =====================================
+   
     // HALAMAN UTAMA
-    // =====================================
+    
     Route::get('/', [HomeController::class, 'index'])->name('home');
 
-    // =====================================
+    
     // PPDB PUBLIK
-    // =====================================
+    
     Route::get('/ppdb', [PpdbController::class, 'index'])->name('ppdb');
 
-    // =====================================
-    // PPDB DASHBOARD (AMAN: GUARD PPDB)
-    // =====================================
+   
+    // PPDB DASHBOARD Setelah Login (AMAN: GUARD PPDB)
+    
     Route::middleware(['auth.ppdb'])->group(function () {
             
         Route::get('/ppdb/dashboard', [LppdbController::class, 'index'])
             ->name('ppdb.dashboard');
 
-        // === NEW === BIODATA SUBMIT
+        //  NEW  BIODATA SUBMIT
         Route::get('/ppdb/dashboard', 
             [PpdbBiodataController::class, 'form'])
             ->name('ppdb.dashboard');
@@ -58,7 +58,7 @@ Route::middleware([SecurityHeaders::class])->group(function () {
             ->name('ppdb.dashboard.submit');
 
 
-                // BERkas (UPLOAD)
+            // BERkas (UPLOAD)
             Route::get('/ppdb/berkas', [PpdbFileController::class, 'form'])->name('ppdb.berkas');
             Route::post('/ppdb/berkas/submit', [PpdbFileController::class, 'submit'])->name('ppdb.berkas.submit');
 
@@ -84,37 +84,37 @@ Route::middleware([SecurityHeaders::class])->group(function () {
 
     
 
-    // =====================================
+    
     // Business Center
-    // =====================================
+    
     Route::get('/Business_Center', [BscController::class, 'index'])->name('bscenter');
     Route::get('/Business_Center/dkv', [DkvController::class, 'index'])->name('dkv');
     Route::get('/Business_Center/tkj', [TkjController::class, 'index'])->name('tkj');
     Route::get('/Business_Center/kontakbsc', [KontakBscController::class, 'index'])->name('kontakbsc');
 
 
-    // =====================================
+    
     // BERITA
-    // =====================================
+    
     Route::get('/berita', [PostController::class, 'index'])->name('posts.index');
     Route::get('/berita/{slug}', [PostController::class, 'show'])->name('posts.show');
 
-    // =====================================
+    
     // PARTNER
-    // =====================================
+    
     Route::get('/partner', [PartnerController::class, 'index'])->name('partners.index');
     Route::get('/partner/{slug}', [PartnerController::class, 'show'])
         ->name('partners.show');
 
-    // =====================================
+    
     // ALUR PENDAFTARAN & KONTAK
-    // =====================================
+    
     Route::get('/alur-pendaftaran', [AlurpenController::class, 'index'])->name('alurpen');
     Route::get('/kontak', [KontakController::class, 'index'])->name('kontak');
 
-    // =====================================
+    
     // AUTH PPDB (LOGIN / DAFTAR / LOGOUT)
-    // =====================================
+    
     // Alias LOGIN → mencegah error Laravel 12
     Route::get('/login', fn() => redirect()->route('hlogin'))->name('login');
     // Halaman login & daftar
@@ -136,8 +136,8 @@ Route::middleware([SecurityHeaders::class])->group(function () {
         ->middleware(['auth.ppdb'])
         ->name('logout');
 
-    // =====================================
+   
     // HALAMAN STATIS
-    // =====================================
+    
     Route::get('/{slug}', [PageController::class, 'show'])->name('pages.show');
 });
